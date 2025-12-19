@@ -1,0 +1,45 @@
+/* wwwroot/app.css */
+html, body {
+    height: 100%;
+    margin: 0;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.sidebar {
+    min-height: 100vh;
+}
+
+.nav-link {
+    padding: 10px 15px;
+    border-radius: 5px;
+    margin-bottom: 5px;
+}
+
+    .nav-link:hover {
+        background-color: rgba(255,255,255,0.1);
+    }
+
+.table th {
+    background-color: #f8f9fa;
+    font-weight: 600;
+}
+
+.card {
+    border: none;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.alert-warning {
+    background-color: #fff3cd;
+    border-color: #ffeaa7;
+}
+
+.badge {
+    font-size: 0.85em;
+    padding: 0.4em 0.8em;
+}
+
+.btn {
+    border-radius: 5px;
+    padding: 8px 16px;
+}
