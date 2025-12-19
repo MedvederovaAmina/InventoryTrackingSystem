@@ -4,6 +4,7 @@
 @inject IShipmentRepository ShipmentRepository
 @inject IProductRepository ProductRepository
 @inject NavigationManager Navigation
+@inject IJSRuntime JSRuntime
 
 <PageTitle>Управление поставками</PageTitle>
 
@@ -20,9 +21,9 @@
             <button class="btn btn-success" @onclick="ShowAddShipmentModal">
                 <i class="bi bi-plus-circle"></i> Новая поставка
             </button>
-            <button class="btn btn-secondary" @onclick="NavigateToHome">
+            <a class="btn btn-secondary" href="/">
                 <i class="bi bi-arrow-left"></i> Назад к инвентарю
-            </button>
+            </a>
         </div>
     </div>
 
@@ -69,7 +70,7 @@
                                     <td>@shipment.SupplierReceiver</td>
                                     <td>@shipment.Notes</td>
                                     <td>
-                                        <button class="btn btn-sm btn-danger" @onclick="() => DeleteShipment(shipment.Id)">
+                                        <button class="btn btn-sm btn-danger" @onclick="() => ConfirmDeleteShipment(shipment.Id)">
                                             <i class="bi bi-trash"></i>
                                         </button>
                                     </td>
@@ -171,8 +172,10 @@
 
     private void ShowAddShipmentModal()
     {
+        Console.WriteLine("Открытие модального окна");
         NewShipment = new Shipment();
         _showAddModal = true;
+        StateHasChanged(); 
     }
 
     private void CloseModal()
@@ -201,5 +204,13 @@
     private void NavigateToHome()
     {
         Navigation.NavigateTo("/");
+    }
+    private async Task ConfirmDeleteShipment(int id)
+    {
+        bool confirmed = await JSRuntime.InvokeAsync<bool>("confirm", $"Удалить поставку?");
+        if (confirmed)
+        {
+            await DeleteShipment(id);
+        }
     }
 }

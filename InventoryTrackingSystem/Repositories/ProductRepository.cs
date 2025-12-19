@@ -31,6 +31,7 @@ namespace InventoryTrackingSystem.Repositories
             product.Id = _nextId++;
             product.LastUpdated = DateTime.Now;
             _products.Add(product);
+            Console.WriteLine($"Продукт '{product.Name}' добавлен с ID: {product.Id}");
             return Task.FromResult(product);
         }
 
@@ -47,6 +48,8 @@ namespace InventoryTrackingSystem.Repositories
                 existingProduct.Category = product.Category;
                 existingProduct.Location = product.Location;
                 existingProduct.LastUpdated = DateTime.Now;
+
+                Console.WriteLine($"Продукт {product.Id} обновлен");
             }
             return Task.FromResult(existingProduct ?? product);
         }
@@ -57,8 +60,16 @@ namespace InventoryTrackingSystem.Repositories
             if (product != null)
             {
                 _products.Remove(product);
+                Console.WriteLine($"Продукт {id} удален");
             }
             return Task.CompletedTask;
+        }
+
+        // Добавьте этот метод
+        public Task<List<Product>> GetLowStockProductsAsync()
+        {
+            var lowStock = _products.Where(p => p.Quantity <= p.MinimumStock).ToList();
+            return Task.FromResult(lowStock);
         }
     }
 }

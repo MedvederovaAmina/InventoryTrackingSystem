@@ -2,30 +2,28 @@
 @using InventoryTrackingSystem.Repositories
 @inject IProductRepository ProductRepository
 
-<div class="mb-4">
-    @if (_lowStockProducts.Any())
-    {
-        <div class="alert alert-warning" role="alert">
-            <h5 class="alert-heading">
-                <i class="bi bi-exclamation-triangle me-2"></i>
-                Внимание: низкий запас!
-            </h5>
-            <hr>
-            <ul class="mb-0">
-                @foreach (var product in _lowStockProducts)
-                {
-                    <li class="mb-2">
-                        <strong>@product.Name</strong>:
-                        осталось @product.Quantity шт. (минимум: @product.MinimumStock)
-                        <a href="/edit-product/@product.Id" class="btn btn-sm btn-warning ms-2">
-                            <i class="bi bi-pencil"></i> Пополнить
-                        </a>
-                    </li>
-                }
-            </ul>
-        </div>
-    }
-</div>
+@if (_lowStockProducts.Any())
+{
+    <div class="alert alert-warning" role="alert">
+        <h5 class="alert-heading">
+            <i class="bi bi-exclamation-triangle me-2"></i>
+            Внимание: низкий запас!
+        </h5>
+        <hr>
+        <ul class="mb-0">
+            @foreach (var product in _lowStockProducts)
+            {
+                <li class="mb-2">
+                    <strong>@product.Name</strong>:
+                    осталось @product.Quantity шт. (минимум: @product.MinimumStock)
+                    <a href="/edit-product/@product.Id" class="btn btn-sm btn-warning ms-2">
+                        <i class="bi bi-pencil"></i> Пополнить
+                    </a>
+                </li>
+            }
+        </ul>
+    </div>
+}
 
 @code {
     private List<Product> _lowStockProducts = new List<Product>();
@@ -37,7 +35,6 @@
 
     private async Task LoadLowStockProducts()
     {
-        var allProducts = await ProductRepository.GetAllAsync();
-        _lowStockProducts = allProducts.Where(p => p.Quantity <= p.MinimumStock).ToList();
+        _lowStockProducts = await ProductRepository.GetLowStockProductsAsync();
     }
 }

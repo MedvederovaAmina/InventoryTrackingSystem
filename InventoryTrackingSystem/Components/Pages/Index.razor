@@ -3,6 +3,7 @@
 @using InventoryTrackingSystem.Repositories
 @inject IProductRepository ProductRepository
 @inject NavigationManager Navigation
+@inject IJSRuntime JSRuntime
 
 <PageTitle>Система учета инвентаря</PageTitle>
 
@@ -27,7 +28,7 @@
      
         
         <div class="col-md-3">
-            <div class="card text-white bg-warning">
+            <div class="card text-white bg-danger">
                 <div class="card-body">
                     <h5 class="card-title">Низкий запас</h5>
                     <p class="card-text display-6">@_lowStockCount</p>
@@ -45,14 +46,15 @@
         </div>
     </div>
     <LowStockAlert />
+   
     <div class="row mb-3">
         <div class="col">
-            <button class="btn btn-success" @onclick="NavigateToAddProduct">
+            <a class="btn btn-success" href="/add-product">
                 <i class="bi bi-plus-circle"></i> Добавить продукт
-            </button>
-            <button class="btn btn-primary" @onclick="NavigateToShipments">
+            </a>
+            <a class="btn btn-primary" href="/shipments">
                 <i class="bi bi-truck"></i> Управление поставками
-            </button>
+            </a>
         </div>
     </div>
 
@@ -103,10 +105,11 @@
                                 }
                             </td>
                             <td>
-                                <button class="btn btn-sm btn-primary" @onclick="() => NavigateToEditProduct(product.Id)">
+                                <!-- КНОПКИ РЕДАКТИРОВАНИЯ И УДАЛЕНИЯ -->
+                                <a class="btn btn-sm btn-primary" href="/edit-product/@product.Id">
                                     <i class="bi bi-pencil"></i>
-                                </button>
-                                <button class="btn btn-sm btn-danger" @onclick="() => DeleteProduct(product.Id)">
+                                </a>
+                                <button class="btn btn-sm btn-danger" @onclick="() => ConfirmDelete(product.Id)">
                                     <i class="bi bi-trash"></i>
                                 </button>
                             </td>
@@ -152,7 +155,18 @@
 
     private async Task DeleteProduct(int id)
     {
+        Console.WriteLine($"Удаление продукта с ID: {id}");
         await ProductRepository.DeleteAsync(id);
+        Console.WriteLine("Продукт удален, обновляем список...");
         await LoadProducts();
+        Console.WriteLine("Список обновлен");
+    }
+    private async Task ConfirmDelete(int id)
+    {
+        bool confirmed = await JSRuntime.InvokeAsync<bool>("confirm", $"Удалить продукт?");
+        if (confirmed)
+        {
+            await DeleteProduct(id);
+        }
     }
 }
